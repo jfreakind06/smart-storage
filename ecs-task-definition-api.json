@@ -1,0 +1,87 @@
+{
+  "family": "smart-storage-api",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::351862866187:role/smartstorage-package-execution-role",
+  "taskRoleArn": "arn:aws:iam::351862866187:role/smartstorage-package-task-role",
+  "containerDefinitions": [
+    {
+      "name": "smart-storage-api",
+      "image": "351862866187.dkr.ecr.us-east-1.amazonaws.com/smartstorage-api-dev:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        },
+        {
+          "name": "DATABASE_TYPE",
+          "value": "postgres"
+        },
+        {
+          "name": "DATABASE_HOST",
+          "value": "smartstorage-db-dev.c0fs2c24m6jx.us-east-1.rds.amazonaws.com"
+        },
+        {
+          "name": "DATABASE_PORT",
+          "value": "5432"
+        },
+        {
+          "name": "DATABASE_USERNAME",
+          "value": "smartstorage_dev"
+        },
+        {
+          "name": "DATABASE_NAME",
+          "value": "smartstorage_dev"
+        },
+        {
+          "name": "REDIS_HOST",
+          "value": "smartstorage-redis-dev.iqrxgy.0001.use1.cache.amazonaws.com"
+        },
+        {
+          "name": "REDIS_PORT",
+          "value": "6379"
+        },
+        {
+          "name": "S3_BUCKET_NAME",
+          "value": "smartstorage-photos-dev-zk9ljg"
+        },
+        {
+          "name": "JWT_SECRET",
+          "value": "smart-storage-jwt-secret-2025"
+        },
+        {
+          "name": "DATABASE_PASSWORD",
+          "value": "SmartStorage2025!"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/smart-storage-api",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "curl -f http://localhost:3000/health || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_ACCOUNT_ID: 351862866187
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - IMAGE_TAG=${COMMIT_HASH:=latest}
+      
+  build:
+    commands:
+      - echo Build started on `date`
+      
+      # Build API
+      - echo Building Smart Storage API...
+      - docker build -f Dockerfile.api -t smartstorage-api-dev:$IMAGE_TAG .
+      - docker tag smartstorage-api-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:$IMAGE_TAG
+      - docker tag smartstorage-api-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:latest
+      
+      # Build Web App
+      - echo Building Smart Storage Web App...
+      - docker build -f Dockerfile.web -t smartstorage-web-dev:$IMAGE_TAG .
+      - docker tag smartstorage-web-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG
+      - docker tag smartstorage-web-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:latest
+      
+      # Build Admin App
+      - echo Building Smart Storage Admin App...
+      - docker build -f Dockerfile.admin -t smartstorage-admin-dev:$IMAGE_TAG .
+      - docker tag smartstorage-admin-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:$IMAGE_TAG
+      - docker tag smartstorage-admin-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:latest
+      
+      # Build Driver App
+      - echo Building Smart Storage Driver App...
+      - docker build -f Dockerfile.driver -t smartstorage-driver-dev:$IMAGE_TAG .
+      - docker tag smartstorage-driver-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:$IMAGE_TAG
+      - docker tag smartstorage-driver-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:latest
+      
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - echo Pushing the Docker images...
+      
+      # Push API
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:$IMAGE_TAG
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:latest
+      
+      # Push Web
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:latest
+      
+      # Push Admin
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:$IMAGE_TAG
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:latest
+      
+      # Push Driver
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:$IMAGE_TAG
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:latest
+      
+      - echo Writing image definitions files...
+      - printf '[{"name":"smart-storage-api","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:$IMAGE_TAG > imagedefinitions-api.json
+      - printf '[{"name":"smart-storage-web","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG > imagedefinitions-web.json
+      - printf '[{"name":"smart-storage-admin","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:$IMAGE_TAG > imagedefinitions-admin.json
+      - printf '[{"name":"smart-storage-driver","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:$IMAGE_TAG > imagedefinitions-driver.json
+      
+artifacts:
+  files:
+    - imagedefinitions-*.json
+    - ecs-task-definition-*.json
