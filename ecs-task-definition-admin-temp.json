@@ -1,0 +1,31 @@
+{
+  "family": "smart-storage-admin-temp",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::351862866187:role/smartstorage-package-execution-role",
+  "taskRoleArn": "arn:aws:iam::351862866187:role/smartstorage-package-task-role",
+  "containerDefinitions": [
+    {
+      "name": "smart-storage-admin",
+      "image": "nginx:alpine",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 80,
+          "protocol": "tcp"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/smart-storage-admin-temp",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      }
+    }
+  ]
+}

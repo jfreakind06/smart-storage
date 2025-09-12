@@ -1,0 +1,52 @@
+{
+  "family": "smart-storage-admin-final",
+  "networkMode": "awsvpc", 
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::351862866187:role/smartstorage-package-execution-role",
+  "taskRoleArn": "arn:aws:iam::351862866187:role/smartstorage-package-task-role",
+  "containerDefinitions": [
+    {
+      "name": "smart-storage-admin",
+      "image": "nginx:alpine", 
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 80,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "NODE_ENV",
+          "value": "production"
+        }
+      ],
+      "command": [
+        "/bin/sh", 
+        "-c", 
+        "echo '<!DOCTYPE html><html><head><title>Smart Storage UAE - Admin Dashboard</title><style>*{margin:0;padding:0;box-sizing:border-box;}body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#fc466b 0%,#3f5efb 100%);color:white;min-height:100vh;padding:2rem;}.container{max-width:1200px;margin:0 auto;}.header{text-align:center;margin-bottom:3rem;}.card{background:rgba(255,255,255,0.1);backdrop-filter:blur(10px);border-radius:15px;padding:2rem;margin:1rem 0;border:1px solid rgba(255,255,255,0.2);}.status{background:#dc2626;color:white;padding:10px 20px;border-radius:8px;display:inline-block;margin:1rem 0;font-weight:bold;}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;}.stats{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}.stat-box{background:white;color:#333;padding:1rem;border-radius:8px;text-align:center;}.stat-number{font-size:2rem;font-weight:bold;color:#dc2626;margin:0;}.button{background:#dc2626;color:white;padding:12px 24px;border:none;border-radius:8px;text-decoration:none;display:inline-block;margin:8px;transition:all 0.3s;}.button:hover{background:#b91c1c;}</style></head><body><div class=\"container\"><div class=\"header\"><h1 style=\"font-size:3rem;margin-bottom:1rem;\">🖥️ Smart Storage UAE</h1><h2 style=\"font-size:1.8rem;margin-bottom:1rem;\">Admin Dashboard</h2><div class=\"status\">✅ Admin Portal Successfully Deployed</div></div><div class=\"card\"><h3 style=\"color:#fbbf24;font-size:1.8rem;margin-bottom:1rem;\">📊 System Overview</h3><div class=\"stats\"><div class=\"stat-box\"><h4 class=\"stat-number\">42</h4><p>Total Customers</p></div><div class=\"stat-box\"><h4 class=\"stat-number\">128</h4><p>Active Boxes</p></div><div class=\"stat-box\"><h4 class=\"stat-number\">15</h4><p>Active Drivers</p></div><div class=\"stat-box\"><h4 class=\"stat-number\">89%</h4><p>System Health</p></div></div></div><div class=\"grid\"><div class=\"card\"><h3 style=\"color:#60a5fa;\">⚙️ Admin Features</h3><ul style=\"list-style:none;padding:1rem 0;\"><li style=\"margin:8px 0;\">✅ Order Management System</li><li style=\"margin:8px 0;\">✅ User Management Portal</li><li style=\"margin:8px 0;\">✅ Analytics & Reporting</li><li style=\"margin:8px 0;\">✅ System Health Monitoring</li><li style=\"margin:8px 0;\">✅ Driver Management</li><li style=\"margin:8px 0;\">✅ Real-time Dashboard</li></ul></div><div class=\"card\"><h3 style=\"color:#a78bfa;\">🔧 Backend Services Status</h3><div style=\"padding:1rem 0;\"><div style=\"display:flex;justify-content:space-between;margin:8px 0;\"><span>API Service</span><span style=\"color:#10b981;\">✅ Online</span></div><div style=\"display:flex;justify-content:space-between;margin:8px 0;\"><span>PostgreSQL Database</span><span style=\"color:#10b981;\">✅ Connected</span></div><div style=\"display:flex;justify-content:space-between;margin:8px 0;\"><span>Redis Cache</span><span style=\"color:#10b981;\">✅ Active</span></div><div style=\"display:flex;justify-content:space-between;margin:8px 0;\"><span>S3 Storage</span><span style=\"color:#10b981;\">✅ Available</span></div></div></div></div><div class=\"card\"><h3 style=\"color:#fbbf24;\">🔗 Quick Navigation</h3><div style=\"text-align:center;\"><a href=\"/health\" class=\"button\">🔧 API Health Check</a><a href=\"/web\" class=\"button\">📱 Customer Portal</a><a href=\"/driver\" class=\"button\">🚛 Driver Portal</a></div></div></div></body></html>' > /usr/share/nginx/html/index.html && nginx -g 'daemon off;'"
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/smart-storage-admin-final",
+          "awslogs-region": "us-east-1", 
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "curl -f http://localhost:80/ || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 10,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}

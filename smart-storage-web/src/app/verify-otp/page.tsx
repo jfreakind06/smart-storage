@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
 import MobileLayout from '@/components/Layout/MobileLayout';
 import { ArrowLeft } from 'lucide-react';
 
-export default function VerifyOTPPage() {
+function VerifyOTPPageContent() {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const [timer, setTimer] = useState(60);
@@ -170,5 +170,13 @@ export default function VerifyOTPPage() {
         </div>
       </div>
     </MobileLayout>
+  );
+}
+
+export default function VerifyOTPPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VerifyOTPPageContent />
+    </Suspense>
   );
 }

@@ -14,8 +14,6 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || 'http://smartstorage-alb-dev-1068122753.us-east-1.elb.amazonaws.com',
   },
-  // Disable SWC minification for Docker builds
-  swcMinify: false,
 };
 
 module.exports = nextConfig;

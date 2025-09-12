@@ -1,0 +1,46 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_DEFAULT_REGION: us-east-1
+    AWS_ACCOUNT_ID: 351862866187
+
+phases:
+  pre_build:
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region $AWS_DEFAULT_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - COMMIT_HASH=$(echo $CODEBUILD_RESOLVED_SOURCE_VERSION | cut -c 1-7)
+      - IMAGE_TAG=${COMMIT_HASH:=latest}
+      
+  build:
+    commands:
+      - echo Build started on `date`
+      - echo Building Smart Storage Web App...
+      
+      # Build web app step by step with error handling
+      - cd smart-storage-web
+      - npm ci --silent
+      - NEXT_PUBLIC_API_URL=http://smartstorage-alb-dev-1068122753.us-east-1.elb.amazonaws.com npm run build
+      - cd ..
+      
+      # Build Docker image
+      - docker build -f Dockerfile.web -t smartstorage-web-dev:$IMAGE_TAG .
+      - docker tag smartstorage-web-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG
+      - docker tag smartstorage-web-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:latest
+      
+  post_build:
+    commands:
+      - echo Build completed on `date`
+      - echo Pushing the Web Docker image...
+      
+      # Push Web
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:latest
+      
+      - echo Writing image definition file...
+      - printf '[{"name":"smart-storage-web","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG > imagedefinitions-web.json
+      
+artifacts:
+  files:
+    - imagedefinitions-web.json

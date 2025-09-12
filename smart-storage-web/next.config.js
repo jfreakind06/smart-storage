@@ -7,8 +7,6 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  // Disable SWC minification for better Docker compatibility
-  swcMinify: false,
   // Basic image optimization
   images: {
     unoptimized: true,

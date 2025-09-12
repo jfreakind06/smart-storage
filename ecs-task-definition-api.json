@@ -36,11 +36,11 @@
         },
         {
           "name": "DATABASE_USERNAME",
-          "value": "smartstorage_dev"
+          "value": "postgres"
         },
         {
           "name": "DATABASE_NAME",
-          "value": "smartstorage_dev"
+          "value": "smartstorage"
         },
         {
           "name": "REDIS_HOST",

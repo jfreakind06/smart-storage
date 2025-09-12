@@ -10,7 +10,8 @@ import {
   Phone,
   Calendar,
   MoreVertical,
-  UserPlus
+  UserPlus,
+  Package
 } from 'lucide-react';
 
 export default function UsersPage() {

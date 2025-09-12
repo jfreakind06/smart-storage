@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { Lock, Mail } from 'lucide-react';
+import { Lock, Mail, Package } from 'lucide-react';
 
 export default function AdminLogin() {
   const [email, setEmail] = useState('admin@smartstorage.ae');
