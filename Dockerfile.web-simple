@@ -1,20 +1,25 @@
-# Simple Next.js build for Smart Storage Web
-FROM node:18-alpine AS base
+# Simple working Docker build for Smart Storage Web
+FROM node:18-alpine
+
 WORKDIR /app
+
+# Install dependencies
+RUN apk add --no-cache libc6-compat
 
 # Copy package files
 COPY smart-storage-web/package*.json ./
-RUN npm ci --only=production --silent
+RUN npm ci
 
-# Copy source and build
-COPY smart-storage-web/ .
+# Copy source code
+COPY smart-storage-web ./
+
+# Build the application
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 RUN npm run build
 
-# Expose port and start
+# Expose port
 EXPOSE 3001
-ENV PORT=3001
-ENV HOSTNAME="0.0.0.0"
 
+# Start the application
 CMD ["npm", "start"]

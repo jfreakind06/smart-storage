@@ -25,19 +25,19 @@ phases:
       
       # Build Web App
       - echo Building Smart Storage Web App...
-      - docker build -f Dockerfile.web -t smartstorage-web-dev:$IMAGE_TAG .
+      - docker build -f Dockerfile.web-simple -t smartstorage-web-dev:$IMAGE_TAG .
       - docker tag smartstorage-web-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG
       - docker tag smartstorage-web-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:latest
       
       # Build Admin App
       - echo Building Smart Storage Admin App...
-      - docker build -f Dockerfile.admin -t smartstorage-admin-dev:$IMAGE_TAG .
+      - docker build -f Dockerfile.admin-simple -t smartstorage-admin-dev:$IMAGE_TAG .
       - docker tag smartstorage-admin-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:$IMAGE_TAG
       - docker tag smartstorage-admin-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:latest
       
       # Build Driver App
       - echo Building Smart Storage Driver App...
-      - docker build -f Dockerfile.driver -t smartstorage-driver-dev:$IMAGE_TAG .
+      - docker build -f Dockerfile.driver-simple -t smartstorage-driver-dev:$IMAGE_TAG .
       - docker tag smartstorage-driver-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:$IMAGE_TAG
       - docker tag smartstorage-driver-dev:$IMAGE_TAG $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:latest
       

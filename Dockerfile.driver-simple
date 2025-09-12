@@ -1,0 +1,25 @@
+# Simple working Docker build for Smart Storage Driver
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Install dependencies
+RUN apk add --no-cache libc6-compat
+
+# Copy package files
+COPY smart-storage-driver/package*.json ./
+RUN npm ci
+
+# Copy source code
+COPY smart-storage-driver ./
+
+# Build the application
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
+RUN npm run build
+
+# Expose port
+EXPOSE 3003
+
+# Start the application
+CMD ["npm", "start"]
