@@ -8,7 +8,7 @@ WORKDIR /app
 
 # Copy package files and install dependencies
 COPY smart-storage-web/package.json smart-storage-web/package-lock.json* ./
-RUN npm ci --only=production
+RUN npm ci
 
 # Build the application
 FROM base AS builder
