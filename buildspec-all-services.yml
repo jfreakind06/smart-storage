@@ -44,7 +44,7 @@ phases:
   post_build:
     commands:
       - echo Build completed on `date`
-      - echo Pushing the Docker images...
+      - echo Pushing all Docker images...
       
       # Push API
       - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:$IMAGE_TAG
@@ -62,7 +62,7 @@ phases:
       - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:$IMAGE_TAG
       - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-driver-dev:latest
       
-      - echo Writing image definitions files...
+      - echo Writing image definitions...
       - printf '[{"name":"smart-storage-api","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-api-dev:$IMAGE_TAG > imagedefinitions-api.json
       - printf '[{"name":"smart-storage-web","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-web-dev:$IMAGE_TAG > imagedefinitions-web.json
       - printf '[{"name":"smart-storage-admin","imageUri":"%s"}]' $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/smartstorage-admin-dev:$IMAGE_TAG > imagedefinitions-admin.json
@@ -71,4 +71,3 @@ phases:
 artifacts:
   files:
     - imagedefinitions-*.json
-    - ecs-task-definition-*.json
